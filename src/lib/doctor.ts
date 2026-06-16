@@ -3,6 +3,7 @@ import { listEntryIds } from "./entry-io";
 import { listEntries } from "./store";
 import { defaultProvider } from "./embed-provider";
 import { tailLog } from "./log";
+import { readRuns, tailRuns, summarizeRuns } from "./run-log";
 import { auditStatus, AUDIT_THRESHOLD } from "./audit";
 
 export async function runDoctor(): Promise<{ healthy: boolean; text: string }> {
@@ -55,6 +56,23 @@ export async function runDoctor(): Promise<{ healthy: boolean; text: string }> {
     const vec = await defaultProvider.embed("doctor-check");
     lines.push(`ollama: ${vec ? "up" : "down"}`);
     if (!vec) lines.push("  note: embeddings are optional; FTS still works");
+
+    const runs = readRuns();
+    if (runs.length > 0) {
+      const s = summarizeRuns(runs);
+      const rate = s.passRate === null ? "n/a" : `${Math.round(s.passRate * 100)}%`;
+      lines.push(
+        `runs: ${s.total} · pass ${s.pass} · fail ${s.fail} · unknown ${s.unknown} · trusted pass-rate ${rate}`,
+      );
+      const recentFail = [...tailRuns(10)]
+        .reverse()
+        .find(
+          (r) =>
+            ["harness", "ci", "manual"].includes(r.verification.by) &&
+            r.verification.verdict === "fail",
+        );
+      if (recentFail) lines.push(`  recent failure: ${recentFail.id} — ${recentFail.task.intent}`);
+    }
 
     const tail = tailLog(5);
     if (tail.length > 0) {

@@ -16,3 +16,7 @@ export function dbPath(): string {
 export function logPath(): string {
   return path.join(storeRoot(), "log.jsonl");
 }
+
+export function runsPath(): string {
+  return path.join(storeRoot(), "runs.jsonl");
+}
