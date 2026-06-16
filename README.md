@@ -85,6 +85,8 @@ claude plugin install zuun@zuun
 
 Relaunch Claude Code. Run `/mcp` — `zuun` should appear as **connected**. That's the signal the MCP server booted (fetched from npm on first run via `npx`). No data setup required: the store (`~/.zuun/`) auto-creates on first write.
 
+> **Using Hermes, Codex, or another MCP client instead of Claude Code?** Zuun's MCP server works with any of them — see [`docs/hermes.md`](docs/hermes.md) for the Hermes setup (`ZUUN_MCP_SOURCE=hermes` for correct attribution).
+
 ### 2. Install the CLI globally (optional but recommended)
 
 For the git post-commit hook, manual captures, and shell pipelines:
@@ -231,7 +233,7 @@ Required fields:
 | `created` | ISO 8601 | UTC |
 | `body`  | string     | One self-contained claim. "Local-first beats cloud-first because…" — not a paragraph. |
 | `kind`  | enum       | `decision` · `observation` · `pattern` · `commitment` · `reference` |
-| `source`| enum       | `claude-code` · `cursor` · `codex` · `git` · `manual` · `import` |
+| `source`| enum       | `claude-code` · `cursor` · `codex` · `hermes` · `git` · `manual` · `import` |
 
 Optional fields: `stance`, `tags[]`, `related[]`, `confidence`, `origin`, `project`.
 
@@ -249,7 +251,7 @@ Environment variables:
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama server for embeddings |
 | `ZUUN_EMBED_MODEL` | `nomic-embed-text` | Embedding model name |
 | `ZUUN_SEARCH_BLEND` | `fts=0.45,vec=0.45,recency=0.1` | Hybrid search weights |
-| `ZUUN_MCP_SOURCE` | `claude-code` | `source` tag for entries created via MCP — any `source` enum value (e.g. `codex` when wired into Codex). Unrecognized values fall back to `claude-code`. |
+| `ZUUN_MCP_SOURCE` | `claude-code` | `source` tag for entries created via MCP — any `source` enum value (e.g. `codex` or `hermes` when wired into those agents). Unrecognized values fall back to `claude-code`. |
 | `ZUUN_BIN` | *(set by shim)* | Absolute path to `bin/zuun.js`, used by git hook installer |
 | `EDITOR` | `vi` | Editor for `zuun edit` |
 
