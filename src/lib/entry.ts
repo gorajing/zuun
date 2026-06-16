@@ -31,6 +31,7 @@ export const EntrySource = z.enum([
   "claude-code", // auto-captured from a Claude Code session
   "cursor",      // auto-captured from Cursor
   "codex",       // captured from a Codex (OpenAI CLI) session via the MCP server
+  "hermes",      // captured from a Hermes agent session via the MCP server
   "git",         // captured from a commit / PR / diff
   "manual",      // user typed it in via remember() or CLI
   "import",      // bulk-imported from another system

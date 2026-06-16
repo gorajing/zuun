@@ -3,6 +3,16 @@
 All notable changes to this project are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **`hermes` as a first-class entry source.** Hermes speaks MCP, so `zuun mcp` exposes `remember` / `context_for` there natively. Set `ZUUN_MCP_SOURCE=hermes` when registering the server and Hermes-captured memories are attributed to `hermes` instead of falling back to `claude-code`. See [`docs/hermes.md`](docs/hermes.md).
+
+### Notes
+
+- Additive, backward-compatible: `source` is enforced only in Zod (free-text at the DB), so no migration and `schema_version` stays `2`. Existing entries are unaffected.
+
 ## [0.1.3] — 2026-05-19
 
 ### Added

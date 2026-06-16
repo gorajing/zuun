@@ -40,6 +40,11 @@ describe("EntrySchema", () => {
     expect(parsed.source).toBe("codex");
   });
 
+  it("accepts hermes as a first-class source", () => {
+    const parsed = EntrySchema.parse({ ...valid, source: "hermes" });
+    expect(parsed.source).toBe("hermes");
+  });
+
   it("rejects an unknown source (enum stays closed)", () => {
     expect(() => EntrySchema.parse({ ...valid, source: "vscode" })).toThrow();
   });
