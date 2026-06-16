@@ -8,6 +8,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **`hermes` as a first-class entry source.** Hermes speaks MCP, so `zuun mcp` exposes `remember` / `context_for` there natively. Set `ZUUN_MCP_SOURCE=hermes` when registering the server and Hermes-captured memories are attributed to `hermes` instead of falling back to `claude-code`. See [`docs/hermes.md`](docs/hermes.md).
+- **Run-ledger (`zuun run-log`).** An append-only `runs.jsonl` of run receipts (task, source, verification verdict, outcome). `zuun run-log add|list|summary`, and `doctor` shows a one-line summary. Only `harness`/`ci`/`manual` verdicts count toward pass-rate — `agent-report` is discounted to `unknown`, so a self-reporting agent can't inflate it. Storage/capture/summary primitive only; memory promotion is future work. See [`docs/run-ledger.md`](docs/run-ledger.md).
 
 ### Notes
 

@@ -26,6 +26,7 @@ commands:
   edit ID      open an entry in $EDITOR and re-validate on save
   install-git-hook  install a git post-commit hook in the current repo
   capture-commit    capture the latest git commit (invoked by the post-commit hook)
+  run-log SUB  record/inspect run receipts: add|list|summary
   doctor       health check: entries, db, ollama, broken refs, audit cadence
   version      print the zuun version
   help         show this message
@@ -78,6 +79,10 @@ export async function runCli(argv: string[]): Promise<number> {
     case "capture-commit": {
       const { captureCommit } = await import("./commands/capture-commit.js");
       return captureCommit(rest);
+    }
+    case "run-log": {
+      const { runLog } = await import("./commands/run-log.js");
+      return runLog(rest);
     }
     case "session-start": {
       const { runSessionStart } = await import("./hook-scripts/session-start.js");

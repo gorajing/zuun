@@ -202,6 +202,10 @@ zuun doctor                  health check: disk vs DB, schema, ollama, broken re
 zuun version                 print version
 zuun help                    show commands
 
+zuun run-log add             append a JSON run receipt from stdin (harness/CI; see docs/run-ledger.md)
+zuun run-log list [N]        recent run receipts (default 10)
+zuun run-log summary         pass/fail/unknown + trusted pass-rate
+
 zuun mcp                     run the MCP server over stdio (Claude Code invokes this)
 ```
 
