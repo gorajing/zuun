@@ -20,6 +20,29 @@ zuun run-log summary                     # pass/fail/unknown + trusted pass-rate
 
 `zuun doctor` also surfaces a one-line run summary + a recent-failure hint.
 
+### Trusted capture: `run-log record`
+
+The easiest way to log a **trusted** verdict is to let zuun run the verification command itself — the verdict comes from the command's real exit code (`by: harness`), not from an agent's say-so:
+
+```bash
+zuun run-log record --task "fix token refresh" -- npm test
+#   exit 0 -> verdict pass; nonzero -> fail; logs a trusted receipt.
+#   prints the RUN-id to stderr, then re-exits with the command's exit code
+#   (transparent inside CI/scripts). Output is NOT stored — just `exit N`.
+```
+
+Flags: `--source <agent>`, `--name <check>` (default `verify`), `--by harness|ci` (default `harness`; `agent-report`/`manual`/`unknown` are rejected — record observes a real command). On Windows, `npm`/`npx`/`.cmd` need a shell: add `--shell` (e.g. `run-log record --task "…" --shell -- npm test`).
+
+### Readiness
+
+`run-log summary` and `doctor` show a hint until enough **trusted graded** runs (pass + fail) accumulate — the point where Phase-1 memory promotion becomes meaningful:
+
+```
+12 trusted graded run(s) — Phase-1 promotion becomes meaningful at ~30.
+```
+
+Threshold defaults to 30; override with `ZUUN_RUN_TRUSTED_READY_THRESHOLD`.
+
 ## The trust rule (anti-optimism)
 
 Only `verification.by` of `harness`, `ci`, or `manual` counts as real signal. `agent-report` (and `unknown`) verdicts are **discounted to `unknown`** in pass-rate math — a self-reporting agent cannot inflate the pass-rate. Have the test runner / CI / a human set the verdict.

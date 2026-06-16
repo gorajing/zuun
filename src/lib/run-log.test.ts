@@ -8,6 +8,7 @@ import {
   tailRuns,
   summarizeRuns,
   newRunId,
+  readinessHint,
   RUN_ID_REGEX,
   type RunReceipt,
 } from "./run-log";
@@ -106,5 +107,22 @@ describe("run-log", () => {
   it("summary passRate is null when nothing is graded", () => {
     logRun(baseReceipt({ verification: { verdict: "pass", by: "agent-report" } }));
     expect(summarizeRuns(readRuns()).passRate).toBeNull();
+  });
+
+  it("readinessHint nags below the threshold with the trusted-graded count", () => {
+    logRun(baseReceipt({ verification: { verdict: "pass", by: "harness" } }));
+    const hint = readinessHint(summarizeRuns(readRuns()));
+    expect(hint).toMatch(/Phase-1/);
+    expect(hint).toMatch(/^1 trusted/);
+  });
+
+  it("readinessHint clears once the threshold is met (env-configurable)", () => {
+    process.env.ZUUN_RUN_TRUSTED_READY_THRESHOLD = "1";
+    try {
+      logRun(baseReceipt({ verification: { verdict: "pass", by: "harness" } }));
+      expect(readinessHint(summarizeRuns(readRuns()))).toBeNull();
+    } finally {
+      delete process.env.ZUUN_RUN_TRUSTED_READY_THRESHOLD;
+    }
   });
 });

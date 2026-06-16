@@ -3,7 +3,7 @@ import { listEntryIds } from "./entry-io";
 import { listEntries } from "./store";
 import { defaultProvider } from "./embed-provider";
 import { tailLog } from "./log";
-import { readRuns, tailRuns, summarizeRuns } from "./run-log";
+import { readRuns, tailRuns, summarizeRuns, readinessHint } from "./run-log";
 import { auditStatus, AUDIT_THRESHOLD } from "./audit";
 
 export async function runDoctor(): Promise<{ healthy: boolean; text: string }> {
@@ -64,6 +64,8 @@ export async function runDoctor(): Promise<{ healthy: boolean; text: string }> {
       lines.push(
         `runs: ${s.total} · pass ${s.pass} · fail ${s.fail} · unknown ${s.unknown} · trusted pass-rate ${rate}`,
       );
+      const hint = readinessHint(s);
+      if (hint) lines.push(`  ${hint}`);
       const recentFail = [...tailRuns(10)]
         .reverse()
         .find(

@@ -211,3 +211,22 @@ export function summarizeRuns(receipts: RunReceipt[]): RunSummary {
   const graded = pass + fail;
   return { total: receipts.length, pass, fail, unknown, passRate: graded > 0 ? pass / graded : null };
 }
+
+const DEFAULT_READY_THRESHOLD = 30;
+
+/** Trusted graded runs needed before Phase-1 memory promotion is meaningful. */
+export function readyThreshold(): number {
+  const n = Number.parseInt(process.env.ZUUN_RUN_TRUSTED_READY_THRESHOLD ?? "", 10);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_READY_THRESHOLD;
+}
+
+/**
+ * One-line readiness hint for the memory-promotion gate, or null once enough
+ * TRUSTED graded runs (pass + fail; see summarizeRuns) have accumulated.
+ */
+export function readinessHint(s: RunSummary): string | null {
+  const graded = s.pass + s.fail;
+  const threshold = readyThreshold();
+  if (graded >= threshold) return null;
+  return `${graded} trusted graded run(s) — Phase-1 promotion becomes meaningful at ~${threshold}.`;
+}

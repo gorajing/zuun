@@ -26,7 +26,7 @@ commands:
   edit ID      open an entry in $EDITOR and re-validate on save
   install-git-hook  install a git post-commit hook in the current repo
   capture-commit    capture the latest git commit (invoked by the post-commit hook)
-  run-log SUB  record/inspect run receipts: add|list|summary
+  run-log SUB  record/inspect run receipts: add|record|list|summary
   doctor       health check: entries, db, ollama, broken refs, audit cadence
   version      print the zuun version
   help         show this message
