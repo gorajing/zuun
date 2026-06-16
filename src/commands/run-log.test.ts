@@ -91,4 +91,55 @@ describe("run-log command", () => {
   it("unknown subcommand returns usage + nonzero", async () => {
     expect(await runLog(["bogus"])).toBe(1);
   });
+
+  it("record wraps a passing command into a trusted harness receipt", async () => {
+    const code = await runLog([
+      "record", "--task", "smoke", "--", process.execPath, "-e", "process.exit(0)",
+    ]);
+    expect(code).toBe(0);
+    const all = readRuns();
+    expect(all.length).toBe(1);
+    expect(all[0]!.verification.by).toBe("harness");
+    expect(all[0]!.verification.verdict).toBe("pass");
+    expect(out.join("")).toBe(""); // run-id goes to stderr; stdout stays clean
+  });
+
+  it("record propagates a failing command's exit code and logs a fail", async () => {
+    const code = await runLog([
+      "record", "--task", "smoke", "--", process.execPath, "-e", "process.exit(3)",
+    ]);
+    expect(code).toBe(3);
+    expect(readRuns()[0]!.verification.verdict).toBe("fail");
+  });
+
+  it("record reports a spawn failure as fail (exit 127)", async () => {
+    const code = await runLog([
+      "record", "--task", "smoke", "--", "definitely-not-a-real-command-xyz",
+    ]);
+    expect(code).toBe(127);
+    const r = readRuns()[0]!;
+    expect(r.verification.verdict).toBe("fail");
+    expect(r.verification.summary).toMatch(/spawn failed/);
+  });
+
+  it("record rejects --by agent-report", async () => {
+    const code = await runLog([
+      "record", "--task", "x", "--by", "agent-report", "--", process.execPath, "-e", "process.exit(0)",
+    ]);
+    expect(code).toBe(1);
+    expect(readRuns().length).toBe(0);
+  });
+
+  it("record requires --task and a command", async () => {
+    expect(await runLog(["record", "--", process.execPath, "-e", "process.exit(0)"])).toBe(1);
+    expect(await runLog(["record", "--task", "x"])).toBe(1);
+    expect(readRuns().length).toBe(0);
+  });
+
+  it("record rejects a flag whose value is missing or the -- delimiter", async () => {
+    expect(
+      await runLog(["record", "--task", "x", "--source", "--", process.execPath, "-e", "process.exit(0)"]),
+    ).toBe(1);
+    expect(readRuns().length).toBe(0);
+  });
 });
