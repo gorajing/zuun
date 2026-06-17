@@ -28,7 +28,11 @@ describe("install-git-hook", () => {
     expect(await installGitHook([])).toBe(0);
     const hook = path.join(repo, ".git", "hooks", "post-commit");
     expect(fs.existsSync(hook)).toBe(true);
-    expect(fs.statSync(hook).mode & 0o111).toBeTruthy();
+    // The executable bit is POSIX-only; on Windows chmod is a near no-op and Git
+    // runs hooks through its bundled sh regardless of mode.
+    if (process.platform !== "win32") {
+      expect(fs.statSync(hook).mode & 0o111).toBeTruthy();
+    }
   });
 
   it("embeds an absolute path to zuun.js so the hook works outside Claude Code", async () => {
@@ -36,7 +40,12 @@ describe("install-git-hook", () => {
     const content = fs.readFileSync(
       path.join(repo, ".git", "hooks", "post-commit"), "utf8",
     );
-    expect(content).toMatch(/node\s+"\/.*bin\/zuun\.js"\s+capture-commit/);
+    // Absolute path to bin/zuun.js, quoted: POSIX ("/…/bin/zuun.js") or Windows
+    // ("C:\\…\\bin\\zuun.js" — JSON.stringify doubles the separators). Either way it
+    // must be an absolute path, never a bare `zuun capture-commit`.
+    expect(content).toMatch(
+      /node\s+"(?:\/|[A-Za-z]:\\\\).*bin[\\/]+zuun\.js"\s+capture-commit/,
+    );
     expect(content).not.toMatch(/^\s*zuun\s+capture-commit/m);
   });
 

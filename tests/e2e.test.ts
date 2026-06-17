@@ -83,8 +83,9 @@ describe("e2e", () => {
       expect(install.status).toBe(0);
       const hookPath = path.join(repo, ".git", "hooks", "post-commit");
       const content = fs.readFileSync(hookPath, "utf8");
-      expect(content).toContain("bin/zuun.js");
-      expect(content).not.toMatch(/src\/cli\.ts/);
+      // Separator-agnostic: the embedded path uses "\" on Windows, "/" on POSIX.
+      expect(content).toMatch(/bin[\\/]+zuun\.js/);
+      expect(content).not.toMatch(/src[\\/]+cli\.ts/);
     } finally {
       fs.rmSync(repo, { recursive: true, force: true });
     }

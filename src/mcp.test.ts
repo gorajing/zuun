@@ -50,9 +50,12 @@ describe("mcp server", () => {
 
   beforeEach(async () => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zuun-mcp-"));
-    // Invoke tsx directly (installed as devDependency) rather than via `npx` to avoid
-    // the registry-lookup + cold-start latency that can push past Vitest's timeout on CI.
-    proc = spawn("tsx", ["src/mcp.ts"], {
+    // Invoke tsx via its resolved CLI entry with the current node binary rather than
+    // spawning bare "tsx". On Windows the dep resolves to tsx.cmd, which spawn() cannot
+    // launch without a shell (ENOENT) — mirroring bin/zuun.js's dev path keeps the suite
+    // cross-platform and avoids the npx registry-lookup/cold-start latency on CI.
+    const tsxCli = require.resolve("tsx/cli");
+    proc = spawn(process.execPath, [tsxCli, "src/mcp.ts"], {
       env: { ...process.env, ZUUN_HOME: tmp },
       stdio: ["pipe", "pipe", "inherit"],
     });
@@ -176,7 +179,9 @@ describe("mcp server", () => {
     const bodies = files.map((f) => fs.readFileSync(path.join(tmp, "entries", f), "utf8"));
     const autoBody = bodies.find((b) => b.includes("Auto project test."))!;
     const overrideBody = bodies.find((b) => b.includes("Override project test."))!;
-    expect(autoBody).toMatch(/project:\s*\/\S+/);
+    // Auto-resolved project is an absolute path: POSIX (/…) or Windows drive (C:\…).
+    // YAML single-quotes the Windows form, so allow an optional leading quote.
+    expect(autoBody).toMatch(/project:\s*'?(\/|[A-Za-z]:\\)\S/);
     expect(overrideBody).toMatch(/project:\s*\/custom\/project/);
   });
 

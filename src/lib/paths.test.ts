@@ -22,16 +22,16 @@ describe("paths", () => {
 
   it("entriesDir is <root>/entries", () => {
     process.env.ZUUN_HOME = "/tmp/zuun-test";
-    expect(entriesDir()).toBe("/tmp/zuun-test/entries");
+    expect(entriesDir()).toBe(path.join("/tmp/zuun-test", "entries"));
   });
 
   it("dbPath is <root>/index.db", () => {
     process.env.ZUUN_HOME = "/tmp/zuun-test";
-    expect(dbPath()).toBe("/tmp/zuun-test/index.db");
+    expect(dbPath()).toBe(path.join("/tmp/zuun-test", "index.db"));
   });
 
   it("logPath is <root>/log.jsonl", () => {
     process.env.ZUUN_HOME = "/tmp/zuun-test";
-    expect(logPath()).toBe("/tmp/zuun-test/log.jsonl");
+    expect(logPath()).toBe(path.join("/tmp/zuun-test", "log.jsonl"));
   });
 });

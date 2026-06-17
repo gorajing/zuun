@@ -34,7 +34,10 @@ describe("edit", () => {
     delete process.env.ZUUN_HOME;
   });
 
-  it("re-upserts into db after the editor exits", async () => {
+  // These two drive a real $EDITOR via an sh+sed shim, which spawnSync cannot launch
+  // on Windows (no shell, sed absent). edit()'s re-upsert/validation logic is
+  // OS-independent and stays covered on Linux CI.
+  it.skipIf(process.platform === "win32")("re-upserts into db after the editor exits", async () => {
     const fakeEditor = path.join(tmp, "fake-editor.sh");
     fs.writeFileSync(
       fakeEditor,
@@ -50,7 +53,7 @@ describe("edit", () => {
     delete process.env.EDITOR;
   });
 
-  it("returns non-zero when the edited file fails schema validation", async () => {
+  it.skipIf(process.platform === "win32")("returns non-zero when the edited file fails schema validation", async () => {
     const fakeEditor = path.join(tmp, "fake-editor.sh");
     fs.writeFileSync(
       fakeEditor,

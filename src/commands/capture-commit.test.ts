@@ -51,7 +51,15 @@ describe("capture-commit", () => {
     await captureCommit([]);
     const files = fs.readdirSync(path.join(zuunHome, "entries"));
     const body = fs.readFileSync(path.join(zuunHome, "entries", files[0]!), "utf8");
-    expect(body).toMatch(new RegExp(`project:\\s*${fs.realpathSync(repo).replace(/\//g, "\\/")}`));
+    // git toplevel uses forward slashes even on Windows; normalize both sides via
+    // path.resolve (and case-fold on Windows) so the comparison is separator- and
+    // drive-case-agnostic instead of regex-matching a raw path with backslashes.
+    const m = body.match(/project:\s*(.+)/);
+    expect(m).not.toBeNull();
+    const got = m![1].trim().replace(/^['"]|['"]$/g, "");
+    const canon = (p: string) =>
+      process.platform === "win32" ? path.resolve(p).toLowerCase() : path.resolve(p);
+    expect(canon(got)).toBe(canon(fs.realpathSync(repo)));
   });
 
   it("maps chore: to decision", async () => {
