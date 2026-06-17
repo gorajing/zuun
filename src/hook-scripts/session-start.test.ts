@@ -4,6 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import { execFileSync } from "child_process";
 import { runSessionStart } from "./session-start";
+import { resolveProject } from "../lib/project";
 import { upsertEntry } from "../lib/store";
 import { openDb } from "../lib/db";
 import type { Entry } from "../lib/entry";
@@ -16,7 +17,13 @@ describe("session-start hook", () => {
   function mkProject(): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zuun-proj-"));
     execFileSync("git", ["init", "--initial-branch=main"], { cwd: dir });
-    return fs.realpathSync(dir);
+    // Resolve via the same path the hook will use, so stored entries' `project`
+    // matches what runSessionStart computes. fs.realpathSync alone doesn't expand
+    // Windows 8.3 short names (e.g. RUNNER~1) the way git's toplevel does, which
+    // would silently exclude every entry on CI runners with a long username.
+    const proj = resolveProject(dir);
+    if (!proj) throw new Error("mkProject: resolveProject returned undefined");
+    return proj;
   }
 
   beforeEach(() => {

@@ -22,7 +22,11 @@ describe("resolveProject", () => {
     execFileSync("git", ["init", "--initial-branch=main"], { cwd: tmp });
     const subdir = path.join(tmp, "api", "src");
     fs.mkdirSync(subdir, { recursive: true });
-    expect(resolveProject(subdir)).toBe(fs.realpathSync(tmp));
+    // Both sides go through resolveProject so the comparison uses identical
+    // canonicalization (git toplevel + realpath). Comparing against
+    // fs.realpathSync(tmp) directly breaks on Windows CI, where the temp dir is an
+    // 8.3 short path (RUNNER~1) that git expands but fs.realpathSync does not.
+    expect(resolveProject(subdir)).toBe(resolveProject(tmp));
   });
 
   it("returns undefined when not inside a repo (entry is global)", () => {

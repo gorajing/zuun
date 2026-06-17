@@ -4,6 +4,7 @@ import * as os from "os";
 import * as path from "path";
 import { execFileSync } from "child_process";
 import { captureCommit } from "./capture-commit";
+import { resolveProject } from "../lib/project";
 
 describe("capture-commit", () => {
   let zuunHome: string;
@@ -51,15 +52,13 @@ describe("capture-commit", () => {
     await captureCommit([]);
     const files = fs.readdirSync(path.join(zuunHome, "entries"));
     const body = fs.readFileSync(path.join(zuunHome, "entries", files[0]!), "utf8");
-    // git toplevel uses forward slashes even on Windows; normalize both sides via
-    // path.resolve (and case-fold on Windows) so the comparison is separator- and
-    // drive-case-agnostic instead of regex-matching a raw path with backslashes.
+    // Compare against resolveProject(repo) — the exact canonicalization captureCommit
+    // used to write the field. Avoids separator / drive-case / Windows 8.3 short-path
+    // (RUNNER~1 vs runneradmin) mismatches between git toplevel and fs.realpathSync.
     const m = body.match(/project:\s*(.+)/);
     expect(m).not.toBeNull();
     const got = m![1].trim().replace(/^['"]|['"]$/g, "");
-    const canon = (p: string) =>
-      process.platform === "win32" ? path.resolve(p).toLowerCase() : path.resolve(p);
-    expect(canon(got)).toBe(canon(fs.realpathSync(repo)));
+    expect(got).toBe(resolveProject(repo));
   });
 
   it("maps chore: to decision", async () => {

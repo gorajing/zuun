@@ -5,6 +5,7 @@ import { writeEntry } from "../lib/entry-io";
 import { newEntryId } from "../lib/id";
 import { normalizeTags } from "../lib/tags";
 import { findRecentDuplicate } from "../lib/dedup";
+import { resolveProject } from "../lib/project";
 import { appendLog } from "../lib/log";
 import type { Entry, EntryKind } from "../lib/entry";
 
@@ -35,7 +36,12 @@ export async function captureCommit(_args: string[]): Promise<number> {
   if (msg.trim().length === 0) return 0;
   const branch = gitSafe(["rev-parse", "--abbrev-ref", "HEAD"]) ?? "unknown";
   const files = gitSafe(["diff-tree", "--no-commit-id", "--name-only", "-r", "--root", sha]) ?? "";
-  const repoRoot = gitSafe(["rev-parse", "--show-toplevel"]);
+  // Use resolveProject (not raw git toplevel) so the stored project matches the
+  // canonical form used by session-start retrieval and the MCP/manual capture
+  // paths. Raw `git rev-parse --show-toplevel` yields forward slashes on Windows,
+  // which would never match resolveProject's backslash realpath — silently hiding
+  // git-captured entries from session-start on Windows.
+  const repoRoot = resolveProject();
 
   const body = `${msg.trim()}\n\nFiles changed:\n${files}`;
   const now = new Date();
